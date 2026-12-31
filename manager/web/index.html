@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FnNekoBox · fnOS</title>
+<link rel="icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="bg-decor"></div>
+<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <img src="./icon.png" alt="FnNekoBox">
+      </div>
+      <div class="brand-text">
+        <b>FnNekoBox</b>
+        <span>for fnOS</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <span class="nav-slide" id="navSlide"></span>
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z"/></svg>
+        <span>仪表盘</span>
+      </button>
+      <button class="nav-item" data-page="nodes">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 6.5v5c0 5 3.8 9.2 9 10.5 5.2-1.3 9-5.5 9-10.5v-5L12 2zm0 4.2 5 2.3v3.1c0 3.4-2.3 6.2-5 7.2-2.7-1-5-3.8-5-7.2V8.5l5-2.3z"/></svg>
+        <span>节点</span>
+      </button>
+      <button class="nav-item" data-page="subs">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M18 14.6v1.8l1.2 .7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>订阅</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 .1-1 7.8 7.8 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5 .5l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6 .2l-2 3.4a.5.5 0 0 0 .1 .7L4.6 11a7.8 7.8 0 0 0-.1 1 7.8 7.8 0 0 0 .1 1l-2.1 1.6a.5.5 0 0 0-.1 .7l2 3.4c.1 .3 .4 .3 .6 .2l2.5-1c.5 .4 1.1 .7 1.7 1l.4 2.6c0 .3 .2 .5 .5 .5h4c.3 0 .5-.2 .5-.5l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1c.2 .1 .5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="nav-item" data-page="logs">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v2H4V5zm0 4h16v2H4V9zm0 4h10v2H4v-2zm0 4h7v2H4v-2z"/><path d="M15 13.5 21 17l-6 3.5v-7z"/></svg>
+        <span>日志</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div class="status-pill" id="sideStatus"><i class="dot"></i><span>加载中…</span></div>
+      <a class="ver" id="verText" href="https://github.com/yinpengjv/FnNekoBox" target="_blank" rel="noopener" title="打开 FnNekoBox 仓库">v1.1.3</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">仪表盘</h1>
+        <p id="pageSub" class="page-sub">FnNekoBox · sing-box 内核 · 飞牛 fnOS 版</p>
+      </div>
+      <div class="top-right">
+        <span class="chip" id="coreChip">sing-box</span>
+        <span class="chip" id="modeChip">规则</span>
+      </div>
+    </header>
+
+    <!-- ============ Dashboard ============ -->
+    <section class="page active" id="page-dashboard">
+      <div class="hero card">
+        <div class="hero-left">
+          <div class="hero-title">
+            <span class="state-dot" id="heroDot"></span>
+            <h2 id="heroState">正在连接…</h2>
+          </div>
+          <p class="hero-sub" id="heroSub">正在读取运行状态</p>
+          <div class="hero-meta">
+            <span class="meta-pill" id="heroUptime">运行时长 —</span>
+            <span class="meta-pill" id="heroMem">内存 —</span>
+            <span class="meta-pill" id="heroTun">TUN 关闭</span>
+          </div>
+          <div class="hero-actions">
+            <button class="btn primary big" id="btnToggle"><span class="btn-ic" id="btnToggleIc">▶</span><span id="btnToggleTx">启动内核</span></button>
+            <button class="btn ghost" id="btnRestart">↻ 重启</button>
+          </div>
+          <div class="hero-err" id="heroErr" hidden></div>
+        </div>
+        <div class="hero-right">
+          <div class="radar" id="radar">
+            <div class="radar-ring"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-core">
+              <svg viewBox="0 0 48 48" width="42" height="42"><path d="M14 31V17l10 9 10-9v14" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="35" r="2.2" fill="#fff"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two traffic-grid">
+        <div class="card traffic-card">
+          <div class="tf-head"><span class="tf-label">↑ 上传</span><span class="tf-peak">峰值 <b id="upPeak">0 KB/s</b></span></div>
+          <div class="tf-rate"><span id="upRate">0</span><small id="upUnit">KB/s</small></div>
+          <div class="tf-total">累计 <b id="upTotal">0 B</b></div>
+          <div class="tf-chart-wrap">
+            <canvas id="upChart" class="tf-chart"></canvas>
+          </div>
+          <div class="tf-axis-row"><span>60 秒前</span><span>实时 · 每秒采样</span><span>现在</span></div>
+          <div class="tf-hint" id="upHint">代理未开启，无流量</div>
+        </div>
+        <div class="card traffic-card">
+          <div class="tf-head"><span class="tf-label">↓ 下载</span><span class="tf-peak">峰值 <b id="downPeak">0 KB/s</b></span></div>
+          <div class="tf-rate"><span id="downRate">0</span><small id="downUnit">KB/s</small></div>
+          <div class="tf-total">累计 <b id="downTotal">0 B</b></div>
+          <div class="tf-chart-wrap">
+            <canvas id="downChart" class="tf-chart"></canvas>
+          </div>
+          <div class="tf-axis-row"><span>60 秒前</span><span>实时 · 每秒采样</span><span>现在</span></div>
+          <div class="tf-hint" id="downHint">代理未开启，无流量</div>
+        </div>
+      </div>
+
+      <div class="dash-main">
+        <div class="card site-card">
+          <div class="site-head">
+            <div class="site-head-l">
+              <span class="site-ic"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg></span>
+              <span>配置</span>
+              <span class="site-counts" id="siteCounts">0 订阅 · 0 节点</span>
+            </div>
+            <button class="icon-btn" id="btnSiteRefresh" title="刷新订阅信息">↻</button>
+          </div>
+          <div id="siteBody">
+            <div class="site-name-row">
+              <b id="siteName">—</b>
+              <span class="site-tag" id="siteTag">订阅</span>
+            </div>
+            <div class="site-updated" id="siteUpdated">—</div>
+            <div class="site-pct-row">
+              <div class="site-pct-wrap"><span class="site-pct" id="sitePct">—</span><span class="site-pct-label">已用</span></div>
+              <div class="site-gb" id="siteGB">—</div>
+            </div>
+            <div class="usage-bar big"><i id="siteBar" style="width:0%"></i></div>
+            <div class="site-trio">
+              <div><span>全部流量</span><b id="siteTotal">—</b></div>
+              <div><span>已用</span><b id="siteUsed">—</b></div>
+              <div><span>剩余</span><b id="siteLeft">—</b></div>
+            </div>
+          </div>
+          <div class="site-empty" id="siteEmpty" hidden>
+            <p>暂无带流量信息的订阅</p>
+            <button class="btn small primary" onclick="go('subs')">去添加订阅</button>
+          </div>
+        </div>
+
+        <div class="card svc-card">
+          <div class="svc-head">
+            <div class="svc-title">服务状态</div>
+            <div class="svc-head-r">
+              <span class="svc-hint" id="svcHint">未启动</span>
+              <button class="icon-btn" id="btnSvcTest" title="重新检测连通性">↻</button>
+            </div>
+          </div>
+          <div class="svc-grid" id="svcGrid"></div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card tip-card">
+          <h3>怎么用这层代理</h3>
+          <ol class="tips">
+            <li>在「订阅」页添加你的机场订阅链接（支持 Clash YAML、v2rayN / SS 链接、sing-box JSON），节点会自动导入。</li>
+            <li>在「节点」页点「测速全部」，再点选你要用的节点，或直接选「自动选择」。</li>
+            <li>局域网内的电脑 / 手机把代理设为 <code id="tipProxy">http://NAS_IP:7890</code>（HTTP 与 SOCKS5 共用此端口）。</li>
+            <li>需要整台 NAS 走代理时，在「设置」打开 <b>TUN 全局模式</b> 并保存（需要 fnOS 以 root 运行本应用）。</li>
+          </ol>
+        </div>
+        <div class="card note-card">
+          <h3>关于</h3>
+          <p>本应用由 <b>NekoBox for Android</b> 的 sing-box 内核移植而来，把代理内核与 Web 面板打包为飞牛 fnOS 原生应用（FPK），无需 Docker，不保留 Android 图形界面。</p>
+          <div class="kv"><span>应用版本</span><a class="about-link" id="aboutVer" href="https://github.com/yinpengjv/FnNekoBox" target="_blank" rel="noopener" title="打开 FnNekoBox 仓库">—</a></div>
+          <div class="kv"><span>开发者</span><a class="about-link" href="https://github.com/yinpengjv" target="_blank" rel="noopener">yinpengjv</a></div>
+          <div class="kv"><span>项目仓库</span><a class="about-link" href="https://github.com/yinpengjv/FnNekoBox" target="_blank" rel="noopener">github.com/yinpengjv/FnNekoBox</a></div>
+          <div class="kv"><span>内核</span><b id="aboutCore">—</b></div>
+          <div class="kv"><span>数据目录</span><b class="mono" id="aboutDir">—</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Nodes ============ -->
+    <section class="page" id="page-nodes">
+      <div class="toolbar card">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 1 0 3.5 10.9l4.3 4.3 1.4-1.4-4.3-4.3A6 6 0 0 0 10 4zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg>
+          <input id="nodeSearch" type="text" placeholder="搜索节点名称 / 类型 / 服务器">
+        </div>
+        <div class="tool-right">
+          <select id="nodeSort" class="select">
+            <option value="default">默认排序</option>
+            <option value="delay">按延迟排序</option>
+          </select>
+          <button class="btn primary" id="btnTestAll">⚡ 测速全部</button>
+        </div>
+      </div>
+      <div class="node-hint" id="nodeHint">—</div>
+      <div class="now-card card" id="nowCard">
+        <div>
+          <label>当前生效</label>
+          <div class="now-name" id="nowName">—</div>
+        </div>
+        <div class="now-right">
+          <button class="btn small" id="btnSelectAuto" data-name="auto">使用自动选择</button>
+        </div>
+      </div>
+      <div class="node-grid" id="nodeGrid"></div>
+      <div class="empty" id="nodeEmpty" hidden>
+        <div class="empty-ic">🛰️</div>
+        <h3>还没有节点</h3>
+        <p>先到「订阅」页添加订阅链接或粘贴节点内容。</p>
+        <button class="btn primary" onclick="go('subs')">去添加订阅</button>
+      </div>
+    </section>
+
+    <!-- ============ Subscriptions ============ -->
+    <section class="page" id="page-subs">
+      <div class="card add-card">
+        <div class="seg" id="addSeg">
+          <button class="seg-btn active" data-mode="url">订阅链接</button>
+          <button class="seg-btn" data-mode="content">粘贴内容</button>
+        </div>
+        <div class="add-form" id="addUrlForm">
+          <input id="subUrl" class="input" type="url" placeholder="https://example.com/link/xxxx?clash=1" autocomplete="off" spellcheck="false">
+          <input id="subNameUrl" class="input" type="text" placeholder="备注名称（可选）">
+          <button class="btn primary" id="btnAddUrl">添加订阅</button>
+        </div>
+        <div class="add-form col" id="addContentForm" hidden>
+          <textarea id="subContent" class="textarea" rows="6" placeholder="粘贴 Clash YAML、base64 订阅内容或每行一个节点链接（ss:// vmess:// vless:// trojan:// hysteria2:// tuic:// …）" spellcheck="false"></textarea>
+          <div class="row">
+            <input id="subNameContent" class="input" type="text" placeholder="备注名称（可选）">
+            <button class="btn primary" id="btnAddContent">解析并导入</button>
+          </div>
+        </div>
+        <div class="add-tip">支持 Clash(Meta) YAML、v2rayN / Shadowsocks 链接（base64 或纯文本）、sing-box JSON；会自动换算为 sing-box 出站。</div>
+      </div>
+      <div class="sub-list" id="subList"></div>
+      <div class="empty" id="subEmpty" hidden>
+        <div class="empty-ic">📭</div>
+        <h3>还没有订阅</h3>
+        <p>在上方填入订阅链接，或粘贴节点内容即可导入。</p>
+      </div>
+    </section>
+
+    <!-- ============ Settings ============ -->
+    <section class="page" id="page-settings">
+      <div class="card form-card">
+        <div class="form-row">
+          <div class="form-label"><b>混合代理端口</b><span>HTTP 与 SOCKS5 共用，监听在 <code id="portHint">0.0.0.0</code></span></div>
+          <input id="setPort" class="input w120" type="number" min="1" max="65535" placeholder="7890">
+        </div>
+        <div class="form-row">
+          <div class="form-label"><b>允许局域网连接</b><span>关闭后只监听 127.0.0.1，仅 NAS 本机可用</span></div>
+          <label class="switch"><input type="checkbox" id="setLan"><i></i></label>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><b>TUN 全局模式</b><span>创建虚拟网卡接管整机流量（需要 root 与 /dev/net/tun，内网网段自动直连）</span></div>
+          <label class="switch"><input type="checkbox" id="setTun"><i></i></label>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><b>路由模式</b><span>规则：国内域名与内网直连，其余走代理；全局：除内网外全部走代理</span></div>
+          <select id="setMode" class="select w160">
+            <option value="rule">规则</option>
+            <option value="global">全局</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-label"><b>测速地址</b><span>延迟测试与自动选择（urltest）使用的 URL</span></div>
+          <input id="setTestUrl" class="input w320" type="text" spellcheck="false" placeholder="http://www.gstatic.com/generate_204">
+        </div>
+        <div class="form-row">
+          <div class="form-label"><b>开机随应用启动内核</b><span>关闭后应用启动时不自动拉起内核，需要手动点启动</span></div>
+          <label class="switch"><input type="checkbox" id="setAuto"><i></i></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="btnSaveSettings">保存设置</button>
+          <button class="btn ghost" id="btnRecheck">校验当前配置</button>
+          <span class="form-msg" id="settingsMsg"></span>
+        </div>
+      </div>
+      <div class="card form-card about-card">
+        <div class="about-head">
+          <h3>关于</h3>
+          <button class="btn small ghost" id="btnShowDisclaimer">查看免责声明</button>
+        </div>
+        <div class="about-row"><span>应用版本</span><a class="about-link" id="setAboutVer" href="https://github.com/yinpengjv/FnNekoBox" target="_blank" rel="noopener" title="打开 FnNekoBox 仓库">—</a></div>
+        <div class="about-row"><span>开发者</span><a class="about-link" href="https://github.com/yinpengjv" target="_blank" rel="noopener">yinpengjv</a></div>
+        <div class="about-row"><span>项目仓库</span><a class="about-link" href="https://github.com/yinpengjv/FnNekoBox" target="_blank" rel="noopener">github.com/yinpengjv/FnNekoBox</a></div>
+        <div class="about-row"><span>内核版本</span><b id="setAboutCore">—</b></div>
+        <div class="about-row"><span>数据目录</span><b class="mono" id="setAboutDir">—</b></div>
+        <div class="about-row"><span>开源许可</span><a class="about-link" href="https://github.com/yinpengjv/FnNekoBox/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a></div>
+        <p class="about-note">本软件是 NekoBox for Android 的 sing-box 内核在飞牛 fnOS 上的移植版本，仅提供本地代理配置与转发工具，不提供任何代理服务器、节点或订阅。</p>
+      </div>
+    </section>
+
+    <!-- ============ Logs ============ -->
+    <section class="page" id="page-logs">
+      <div class="card log-card">
+        <div class="log-head">
+          <div class="log-title"><i class="dot"></i>内核与管理服务日志</div>
+          <div class="log-actions">
+            <label class="check"><input type="checkbox" id="logFollow" checked> 自动滚动</label>
+            <button class="btn small ghost" id="btnLogReload">刷新</button>
+          </div>
+        </div>
+        <pre class="log-view" id="logView">等待日志…</pre>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- 免责声明弹窗 -->
+<div class="modal-mask" id="disclaimerModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="modal-head">
+      <div class="modal-head-txt">
+        <h2 id="dlgTitle">免责声明</h2>
+        <p id="dlgIntro"></p>
+      </div>
+      <button class="modal-x" id="dlgClose" title="关闭" hidden>×</button>
+    </div>
+    <div class="modal-body" id="dlgBody"></div>
+    <div class="modal-foot" id="dlgFoot"></div>
+  </div>
+</div>
+
+<!-- 首次启动拒绝声明后的退出页 -->
+<div class="exit-overlay" id="exitOverlay" hidden>
+  <div class="exit-card">
+    <div class="exit-ic">!</div>
+    <h2>您已选择退出</h2>
+    <p>不接受免责声明将无法继续使用本软件。<br>请关闭本页面，并在飞牛应用中心卸载 <b>FnNekoBox</b>。</p>
+    <button class="btn ghost" id="btnExitBack">返回重新阅读</button>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>

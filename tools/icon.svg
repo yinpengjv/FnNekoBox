@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#78b6ff"/>
+      <stop offset="0.55" stop-color="#4390fb"/>
+      <stop offset="1" stop-color="#2a70f0"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc873"/>
+      <stop offset="1" stop-color="#ff8f36"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe0a8"/>
+      <stop offset="1" stop-color="#ffb658"/>
+    </linearGradient>
+    <linearGradient id="cat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8f1ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="420" cy="96" r="170" fill="#ffffff" opacity="0.12"/>
+  <circle cx="70" cy="450" r="190" fill="#0a37a8" opacity="0.16"/>
+  <circle cx="446" cy="420" r="120" fill="#ffffff" opacity="0.08"/>
+
+  <!-- cat ears -->
+  <path d="M142 244 L158 122 Q162 102 181 113 L244 152 Z" fill="#ffffff"/>
+  <path d="M370 244 L354 122 Q350 102 331 113 L268 152 Z" fill="#ffffff"/>
+  <path d="M170 214 L178 148 L220 174 Z" fill="#ffa9bb"/>
+  <path d="M342 214 L334 148 L292 174 Z" fill="#ffa9bb"/>
+
+  <!-- cat head -->
+  <path d="M256 126 C 336 126 388 176 388 252 C 388 322 332 356 256 356 C 180 356 124 322 124 252 C 124 176 176 126 256 126 Z" fill="url(#cat)"/>
+
+  <!-- eyes -->
+  <ellipse cx="210" cy="244" rx="18" ry="23" fill="#1c2a4d"/>
+  <ellipse cx="302" cy="244" rx="18" ry="23" fill="#1c2a4d"/>
+  <circle cx="216" cy="235" r="6.5" fill="#ffffff"/>
+  <circle cx="308" cy="235" r="6.5" fill="#ffffff"/>
+
+  <!-- cheeks + mouth -->
+  <circle cx="176" cy="276" r="13" fill="#ffb3c4" opacity="0.85"/>
+  <circle cx="336" cy="276" r="13" fill="#ffb3c4" opacity="0.85"/>
+  <path d="M240 282 Q256 294 272 282" fill="none" stroke="#1c2a4d" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- box flaps -->
+  <path d="M100 302 L36 258 Q20 246 38 230 L112 282 Z" fill="#ffb95f"/>
+  <path d="M412 302 L476 258 Q492 246 474 230 L400 282 Z" fill="#ffb95f"/>
+
+  <!-- box body -->
+  <rect x="86" y="300" width="340" height="160" rx="32" fill="url(#box)"/>
+  <rect x="86" y="300" width="340" height="34" fill="#e97f2a" opacity="0.35"/>
+  <rect x="76" y="282" width="360" height="52" rx="24" fill="url(#lip)"/>
+
+  <!-- box label: cat-ear N -->
+  <rect x="198" y="352" width="116" height="76" rx="22" fill="#fffaf1" opacity="0.96"/>
+  <path d="M226 408 V378 L256 408 V378" fill="none" stroke="#2f7cf6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="286" cy="378" r="7" fill="#ff8f36"/>
+</svg>

@@ -1,0 +1,25 @@
+# build artifacts
+build/
+fpk/*.fpk
+*.fpk
+*.exe
+*.dll
+
+# binaries are built locally / attached to Releases, not committed
+fpk/app/sing-box
+fpk/app/fnnekobox-server
+
+# developer certificate material (never commit private keys or certs)
+signing/
+*.key
+*.csr
+*.crt
+*.pem
+*.p12
+
+# runtime data / logs
+*.log
+*.db
+*.db-shm
+*.db-wal
+testdata*/

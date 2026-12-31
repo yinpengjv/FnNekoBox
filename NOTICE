@@ -1,0 +1,54 @@
+FnNekoBox (fnnekobox)
+Copyright (C) 2026 yinpengjv
+Licensed under GPL-3.0-or-later. Full license text: LICENSE.
+
+本程序是自由软件：你可以依据自由软件基金会发布的 GNU 通用公共许可证第 3 版
+或（你选择的）任何更新版本的条款重新分发和/或修改它。本程序按「现状」提供，
+不附带任何担保。详见 LICENSE。
+
+---
+
+The bundled proxy core `sing-box` (v1.12.25, unmodified upstream binary) is:
+
+Copyright (C) 2022 by nekohasekai <contact-sagernet@sekai.icu>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+In addition, no derivative work may use the name or imply association
+with this application without prior consent.
+
+Source: https://github.com/SagerNet/sing-box/tree/v1.12.25
+
+---
+
+This project is ported from NekoBox for Android (protocol support scope and
+kernel build tags reference its implementation; no Android code or assets are
+bundled):
+
+Copyright (C) 2021 by nekohasekai <contact-sagernet@sekai.icu>
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+Source: https://github.com/MatsuriDayo/NekoBoxForAndroid

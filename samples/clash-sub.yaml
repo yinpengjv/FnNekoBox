@@ -1,0 +1,86 @@
+port: 7890
+socks-port: 7891
+allow-lan: true
+mode: rule
+log-level: info
+proxies:
+  - name: "🇭🇰 香港 01 | 倍率:1.0"
+    type: ss
+    server: hk1.example.com
+    port: 443
+    cipher: aes-256-gcm
+    password: "pass123"
+    udp: true
+  - name: "🇯🇵 日本 02 WS-TLS"
+    type: vmess
+    server: jp2.example.com
+    port: 443
+    uuid: 11111111-2222-3333-4444-555555555555
+    alterId: 0
+    cipher: auto
+    tls: true
+    servername: jp2.example.com
+    skip-cert-verify: false
+    network: ws
+    ws-opts:
+      path: /vmess
+      headers:
+        Host: jp2.example.com
+    udp: true
+  - name: "🇸🇬 新加坡 03 Reality"
+    type: vless
+    server: sg3.example.com
+    port: 443
+    uuid: 66666666-7777-8888-9999-000000000000
+    flow: xtls-rprx-vision
+    tls: true
+    servername: www.microsoft.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG"
+      short-id: "1a2b3c4d"
+    network: tcp
+  - name: "🇺🇸 美国 04 Trojan"
+    type: trojan
+    server: us4.example.com
+    port: 8443
+    password: "trojanpass"
+    sni: us4.example.com
+    skip-cert-verify: true
+    network: ws
+    ws-opts:
+      path: /trojan
+      headers:
+        Host: us4.example.com
+  - name: "🇯🇵 日本 05 HY2"
+    type: hysteria2
+    server: jp5.example.com
+    port: 8443
+    password: "hy2pass"
+    sni: jp5.example.com
+    skip-cert-verify: true
+    obfs: salamander
+    obfs-password: "obfspass"
+    up: "50 Mbps"
+    down: "200 Mbps"
+  - name: "🇺🇸 美国 06 TUIC"
+    type: tuic
+    server: us6.example.com
+    port: 10443
+    uuid: 11111111-2222-3333-4444-555555555555
+    password: "tuicpass"
+    sni: us6.example.com
+    alpn:
+      - h3
+    congestion-controller: bbr
+    udp-relay-mode: native
+  - name: "🏠 家宽 SOCKS5"
+    type: socks5
+    server: 10.0.0.5
+    port: 1080
+    username: user
+    password: pwd
+  - name: "不支持的类型"
+    type: snell
+    server: 1.2.3.4
+    port: 1234

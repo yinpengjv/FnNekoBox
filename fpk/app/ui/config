@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "fnnekobox.main": {
+      "title": "NekoBox",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/fnnekobox",
+      "gatewaySocket": "app.sock",
+      "url": "/app/fnnekobox/ui/",
+      "allUsers": true
+    }
+  }
+}

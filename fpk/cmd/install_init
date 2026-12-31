@@ -1,0 +1,36 @@
+#!/bin/bash
+# install_init: runs BEFORE install. Kill leftovers of a previous unclean
+# install and restore any TUN artifacts so repeated installs stay clean.
+set -u
+
+APP_DEST="${TRIM_APPDEST:-/var/apps/fnnekobox/target}"
+PKG_VAR="${TRIM_PKGVAR:-/tmp}"
+LOG="${PKG_VAR}/main.log"
+
+c_log() { echo "$(date '+%F %T') - $*" >> "$LOG" 2>/dev/null || true; }
+
+if [ -f "${APP_DEST}/cmd/main" ]; then
+  bash "${APP_DEST}/cmd/main" stop >/dev/null 2>&1 || true
+fi
+pkill -f "/fnnekobox/target/fnnekobox-server( |$)" 2>/dev/null || true
+pkill -f "/fnnekobox/target/sing-box( |$)" 2>/dev/null || true
+sleep 0.5
+
+if command -v ip >/dev/null 2>&1; then
+  i=0
+  while [ "$i" -lt 20 ] && ip rule show 2>/dev/null | grep -q '^9000:'; do
+    ip rule del priority 9000 2>/dev/null || break
+    i=$((i + 1))
+  done
+  i=0
+  while [ "$i" -lt 20 ] && ip -6 rule show 2>/dev/null | grep -q '^9000:'; do
+    ip -6 rule del priority 9000 2>/dev/null || break
+    i=$((i + 1))
+  done
+  ip route flush table 2022 2>/dev/null || true
+  ip -6 route flush table 2022 2>/dev/null || true
+  ip link del nekobox-tun 2>/dev/null || true
+fi
+
+c_log "install_init: pre-install cleanup done"
+exit 0

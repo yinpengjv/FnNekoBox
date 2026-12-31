@@ -1,0 +1,186 @@
+#!/bin/bash
+# fnnekobox lifecycle script (start | stop | status | cleanup-tun)
+set -u
+
+PKG_VAR="${TRIM_PKGVAR:-/tmp}"
+APP_DEST="${TRIM_APPDEST:-/var/apps/fnnekobox/target}"
+LOG_FILE="${PKG_VAR}/main.log"
+PID_FILE="${PKG_VAR}/fnnekobox-server.pid"
+CORE_PID_FILE="${PKG_VAR}/sing-box.pid"
+SOCKET_PATH="${APP_DEST}/app.sock"
+SERVER_BIN="${APP_DEST}/fnnekobox-server"
+CORE_BIN="${APP_DEST}/sing-box"
+ERR_FILE="${TRIM_TEMP_LOGFILE:-${PKG_VAR}/error.log}"
+TUN_DEV="nekobox-tun"
+
+mkdir -p "${PKG_VAR}" 2>/dev/null || true
+
+log() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - $*" >> "$LOG_FILE" 2>/dev/null || true
+}
+
+fail() {
+  log "ERROR: $*"
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - $*" > "$ERR_FILE" 2>/dev/null || true
+}
+
+alive() {
+  local pf="$1"
+  [ -f "$pf" ] || return 1
+  local pid
+  pid="$(head -n 1 "$pf" 2>/dev/null | tr -d '[:space:]')"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+dump_diag() {
+  {
+    echo "user=$(id -un 2>/dev/null || echo '?')"
+    echo "server_exec=$([ -x "$SERVER_BIN" ] && echo yes || echo no)"
+    echo "core_exec=$([ -x "$CORE_BIN" ] && echo yes || echo no)"
+    echo "socket=$SOCKET_PATH"
+    echo "tail=$(tail -c 800 "$LOG_FILE" 2>/dev/null | tr '\r\n' '  ')"
+  } >> "$ERR_FILE" 2>/dev/null || true
+}
+
+wait_gone() {
+  local pid="$1" n=0
+  while [ "$n" -lt 40 ] && kill -0 "$pid" 2>/dev/null; do
+    sleep 0.2
+    n=$((n + 1))
+  done
+  ! kill -0 "$pid" 2>/dev/null
+}
+
+# Restore every system-level change that TUN auto_route makes. Idempotent.
+cleanup_tun() {
+  local removed=0 i=0 pid
+  # the core must be dead first, otherwise it recreates the device
+  if [ -f "$CORE_PID_FILE" ]; then
+    pid="$(head -n 1 "$CORE_PID_FILE" 2>/dev/null | tr -d '[:space:]')"
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" 2>/dev/null || true
+      wait_gone "$pid" || kill -9 "$pid" 2>/dev/null || true
+    fi
+    rm -f "$CORE_PID_FILE" 2>/dev/null || true
+  fi
+  pkill -f "^${CORE_BIN}( |$)" 2>/dev/null || true
+  sleep 0.3
+
+  if command -v ip >/dev/null 2>&1; then
+    while [ "$i" -lt 20 ] && ip rule show 2>/dev/null | grep -q '^9000:'; do
+      ip rule del priority 9000 2>/dev/null || break
+      removed=$((removed + 1)); i=$((i + 1))
+    done
+    i=0
+    while [ "$i" -lt 20 ] && ip -6 rule show 2>/dev/null | grep -q '^9000:'; do
+      ip -6 rule del priority 9000 2>/dev/null || break
+      removed=$((removed + 1)); i=$((i + 1))
+    done
+    if ip route show table 2022 2>/dev/null | grep -q .; then
+      ip route flush table 2022 2>/dev/null && removed=$((removed + 1))
+    fi
+    if ip -6 route show table 2022 2>/dev/null | grep -q .; then
+      ip -6 route flush table 2022 2>/dev/null && removed=$((removed + 1))
+    fi
+    if ip link show "$TUN_DEV" >/dev/null 2>&1; then
+      ip link del "$TUN_DEV" 2>/dev/null && removed=$((removed + 1))
+    fi
+  fi
+  if [ "$removed" -gt 0 ]; then
+    log "cleanup-tun: removed ${removed} leftover artifact(s)"
+  fi
+  return 0
+}
+
+start_app() {
+  if alive "$PID_FILE"; then
+    log "start: already running (pid $(cat "$PID_FILE" 2>/dev/null))"
+    return 0
+  fi
+  chmod +x "$SERVER_BIN" "$CORE_BIN" 2>/dev/null || true
+  if [ ! -x "$SERVER_BIN" ]; then
+    fail "管理服务缺失或不可执行: ${SERVER_BIN}"
+    dump_diag
+    return 1
+  fi
+  if [ ! -x "$CORE_BIN" ]; then
+    fail "内核缺失或不可执行: ${CORE_BIN}"
+    dump_diag
+    return 1
+  fi
+
+  # wipe leftovers of an unclean shutdown
+  cleanup_tun
+  rm -f "$SOCKET_PATH" 2>/dev/null || true
+
+  log "start: launching fnnekobox-server"
+  nohup "$SERVER_BIN" -dir "$PKG_VAR" -app "$APP_DEST" -socket "$SOCKET_PATH" >> "$PKG_VAR/server.out" 2>&1 &
+  echo $! > "$PID_FILE"
+
+  local n=0
+  while [ "$n" -lt 25 ]; do
+    if ! alive "$PID_FILE"; then
+      fail "fnnekobox-server exited immediately; see ${PKG_VAR}/server.out"
+      dump_diag
+      return 1
+    fi
+    if [ -S "$SOCKET_PATH" ]; then
+      break
+    fi
+    sleep 0.2
+    n=$((n + 1))
+  done
+  if [ ! -S "$SOCKET_PATH" ]; then
+    fail "网关 socket 未创建: ${SOCKET_PATH}"
+    dump_diag
+    return 1
+  fi
+  log "start: ready (pid $(cat "$PID_FILE" 2>/dev/null))"
+  return 0
+}
+
+stop_app() {
+  log "stop: requested"
+  if alive "$PID_FILE"; then
+    local pid n=0
+    pid="$(head -n 1 "$PID_FILE" 2>/dev/null | tr -d '[:space:]')"
+    kill "$pid" 2>/dev/null || true
+    while [ "$n" -lt 60 ] && kill -0 "$pid" 2>/dev/null; do
+      sleep 0.2
+      n=$((n + 1))
+    done
+    if kill -0 "$pid" 2>/dev/null; then
+      log "stop: server alive after 12s, sending SIGKILL"
+      kill -9 "$pid" 2>/dev/null || true
+    fi
+  fi
+  # make sure the core is gone and TUN artifacts are restored
+  cleanup_tun
+  rm -f "$PID_FILE" "$CORE_PID_FILE" "$SOCKET_PATH" 2>/dev/null || true
+  log "stop: done"
+  return 0
+}
+
+case "${1:-}" in
+  start)
+    start_app
+    ;;
+  stop)
+    stop_app
+    ;;
+  status)
+    if alive "$PID_FILE"; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  cleanup-tun)
+    cleanup_tun
+    exit 0
+    ;;
+  *)
+    fail "unknown command: ${1:-}"
+    dump_diag
+    exit 1
+    ;;
+esac

@@ -1,0 +1,38 @@
+#!/bin/bash
+# upgrade_init: runs BEFORE the old version is replaced. Stop old processes
+# and restore TUN state so the new version starts clean.
+set -u
+
+APP_DEST="${TRIM_APPDEST:-/var/apps/fnnekobox/target}"
+PKG_VAR="${TRIM_PKGVAR:-/tmp}"
+LOG="${PKG_VAR}/main.log"
+
+c_log() { echo "$(date '+%F %T') - $*" >> "$LOG" 2>/dev/null || true; }
+
+if [ -f "${APP_DEST}/cmd/main" ]; then
+  bash "${APP_DEST}/cmd/main" stop >/dev/null 2>&1 || true
+  bash "${APP_DEST}/cmd/main" cleanup-tun >/dev/null 2>&1 || true
+fi
+
+pkill -f "^${APP_DEST}/sing-box( |$)" 2>/dev/null || true
+pkill -f "^${APP_DEST}/fnnekobox-server( |$)" 2>/dev/null || true
+sleep 0.3
+
+if command -v ip >/dev/null 2>&1; then
+  i=0
+  while [ "$i" -lt 20 ] && ip rule show 2>/dev/null | grep -q '^9000:'; do
+    ip rule del priority 9000 2>/dev/null || break
+    i=$((i + 1))
+  done
+  i=0
+  while [ "$i" -lt 20 ] && ip -6 rule show 2>/dev/null | grep -q '^9000:'; do
+    ip -6 rule del priority 9000 2>/dev/null || break
+    i=$((i + 1))
+  done
+  ip route flush table 2022 2>/dev/null || true
+  ip -6 route flush table 2022 2>/dev/null || true
+  ip link del nekobox-tun 2>/dev/null || true
+fi
+
+c_log "upgrade_init: old version stopped"
+exit 0
