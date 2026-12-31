@@ -276,7 +276,6 @@
       ? '<i class="dot on"></i><span>内核运行中</span>'
       : '<i class="dot off"></i><span>内核已停止</span>';
     $('verText').textContent = 'v' + (d.appVersion || '1.1.4');
-    $('coreChip').textContent = d.coreVersion || 'sing-box';
     const mode = (d.settings && d.settings.mode) || 'rule';
     $('modeChip').textContent = mode === 'global' ? '全局模式' : '规则模式';
     $('modeChip').style.display = running ? '' : 'none';
