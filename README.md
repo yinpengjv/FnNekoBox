@@ -1,99 +1,51 @@
 # FnNekoBox（fnnekobox）
 
-把 [NekoBoxForAndroid](https://github.com/MatsuriDayo/NekoBoxForAndroid) 的 **sing-box 内核**移植到飞牛 fnOS，配一套 Web 面板，打成可安装的 fpk 包。
-Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力，交互改为浏览器面板（与 [FnClash](https://github.com/yinpengjv/FnClash) 同一套思路）。
+把 [NekoBox for Android](https://github.com/MatsuriDayo/NekoBoxForAndroid) 的 **sing-box 内核**移植到飞牛 fnOS 的原生应用：内核 + Go 管理服务 + 内嵌 Web 面板，无需 Docker。
 
-- 项目仓库：<https://github.com/yinpengjv/FnNekoBox>
-- 产品显示名：**FnNekoBox**；应用标识 / 包名：`fnnekobox`；版本：`1.1.4`；平台：`x86`
-- 发布包：`Releases` 中的 `fnnekobox.fpk`
+- 显示名：**FnNekoBox**　应用标识 / 包名：`fnnekobox`　版本：`1.1.4`　平台：`x86`
+- 项目主页与发布包：<https://github.com/yinpengjv/FnNekoBox>
 
-## 命名与来源
+## 功能
 
-- **FnNekoBox** 是本项目的显示名（与 FnClash 命名体系一致，明确为 fnOS 移植/衍生版，避免与官方 NekoBox 混淆）。
-- 应用标识 `fnnekobox` 保持稳定，升级路径与数据目录 `/var/apps/fnnekobox` 不受影响；包名 `fnnekobox.fpk` 由 appname 决定。
-- 上游：NekoBox for Android（GPL-3.0）与 sing-box（GPL-3.0），详见下文「开源许可」。
+- 订阅导入：Clash YAML、v2rayN / SIP002 链接、sing-box JSON；显示流量与到期。
+- 协议：Shadowsocks、VMess、VLESS（含 REALITY）、Trojan、Hysteria / Hysteria2、TUIC、SOCKS5、HTTP(S)、AnyTLS。
+- 节点：测速、排序、搜索、切换、自动选择（urltest）。
+- 代理：HTTP / SOCKS5 混合端口；TUN 全局模式（root + `/dev/net/tun`）；规则 / 全局路由；境外域名经代理 DoH 解析。
+- 面板：仪表盘（站点流量、上传 / 下载折线图、服务状态）、节点、订阅、设置、日志；适配桌面与飞牛手机 App。
+- 合规：首次启动展示免责声明（按版本记录同意状态），设置页可回看。
 
 ## 目录
 
 ```
-├── fpk/                    fpk 源文件目录
-│   ├── manifest            应用元信息（appname=fnnekobox, display_name=FnNekoBox, version=1.1.4）
-│   ├── ICON.PNG / ICON_256.PNG
-│   ├── app/
-│   │   ├── ui/             fnOS 桌面入口配置与图标
-│   │   ├── LICENSE         GPL-3.0 许可全文（随包）
-│   │   └── THIRD-PARTY-NOTICES.md  第三方组件、修改说明与源码获取方式
-│   │   （app/sing-box 与 app/fnnekobox-server 不提交到仓库）
-│   ├── cmd/                start / stop / status / cleanup-tun 与安装、升级、卸载钩子
-│   ├── config/             privilege（root 运行，供 TUN 使用）、resource
-│   └── wizard/             安装向导（无步骤）
-├── manager/                管理服务源码（Go）
-│   ├── main.go             HTTP API + 静态资源 + Clash API 反向代理
-│   ├── store.go            设置 / 订阅 / 节点持久化，sing-box 配置生成，免责声明状态
-│   ├── parse.go            订阅解析：Clash YAML、v2rayN/SS 链接、sing-box JSON
-│   ├── fetch.go            拉取订阅、解析 subscription-userinfo 与 Content-Disposition
-│   ├── proc.go             内核进程管理、日志环形缓冲、就绪探测
-│   ├── traffic.go          每秒采样 Clash API 的流量，计算速率 / 峰值 / 60 秒历史
-│   ├── services.go         经本地代理端口并发检测 4 个国外站点连通性
-│   ├── proc_unix.go / proc_windows.go
-│   └── web/                面板前端（index.html / style.css / app.js / icon.png，编译时内嵌）
-├── tools/
-│   ├── icon.svg            应用图标矢量源文件（蓝底 + 白猫 + 橙色箱子）
-│   └── icongen/            图标缩放工具，生成 fpk 所需各尺寸 PNG
-├── samples/                测试用示例订阅（无真实节点）
-├── LICENSE                 GPL-3.0 许可全文
+├── fpk/               fpk 源文件（manifest、cmd 生命周期脚本、config、ui、图标、LICENSE、NOTICE、第三方声明）
+├── manager/           管理服务源码（Go）与内嵌 Web 面板
+├── tools/             图标矢量源文件与缩放工具
+├── samples/           示例订阅（无真实节点）
+├── LICENSE / NOTICE    GPL-3.0 全文与上游版权通知
 └── README.md
 ```
 
-## 内核来源与版本
+## 数据文件
 
-- 上游仓库 `NekoBoxForAndroid/libcore/go.mod` 指定 `github.com/sagernet/sing v0.7.18`、`quic-go v0.52.0-sing-box-mod.3`，对应 sing-box **v1.12.x** 系列；本项目使用同系列最新稳定版 **v1.12.25**（未修改上游源码）。
-- 对应源码地址、版权通知与编译标签记录见 `fpk/app/THIRD-PARTY-NOTICES.md` 与 `NOTICE`。
-
-## 功能（1.1.4）
-
-- **订阅导入**：订阅链接或直接粘贴内容，自动识别 Clash(Meta) YAML、v2rayN / SIP002 分享链接（base64 或纯文本）、sing-box JSON；按 `Content-Disposition` 推断订阅名称，读取 `subscription-userinfo` 显示流量与到期。
-- **协议**：Shadowsocks、VMess（WS/gRPC/H2/HTTPUpgrade + TLS/uTLS）、VLESS（含 REALITY、flow）、Trojan、Hysteria / Hysteria2、TUIC、SOCKS5、HTTP(S)、AnyTLS。
-- **节点管理**：逐节点测速（Clash API delay）、按延迟排序、搜索、切换节点、自动选择（urltest，3 分钟，容差 50ms）。
-- **代理端口**：mixed 入站同时支持 HTTP 与 SOCKS5，默认 7890，可改端口、可关闭局域网访问。
-- **TUN 全局模式**：gvisor 栈，`auto_route` + `auto_detect_interface`，排除内网网段，规则索引 9000 / 路由表 2022，启停与卸载均清理残留；需要 root 与 `/dev/net/tun`。
-- **DNS**：`223.5.5.5` 直连解析 `localhost` / `.local` / `.lan` / `.internal` / `.arpa` 及规则模式下的 `.cn`；其余域名经代理链走 DoH（`https://1.1.1.1/dns-query`，`detour: proxy`），避免 TUN 下拿到被污染的境外域名地址；无节点时退回纯直连。
-- **仪表盘**：
-  - 上传 / 下载实时流量卡：当前速率、峰值、累计与最近 60 秒**折线图**（每秒采样）；位于内核卡片正下方。
-  - 配置卡片：主订阅名称、更新时间、已用百分比与进度条、全部 / 已用 / 剩余流量，标题栏显示「N 订阅 · M 节点」。
-  - 服务状态卡片：Google、GitHub、YouTube、ChatGPT 四项，内核启动后自动 / 手动经代理检测，区分正常 / 受限 / 超时 / 不可用。
-  - 配置卡与服务状态卡与上下卡片等宽对齐。
-- **免责声明**：首次启动（或声明版本更新后首次打开）弹出，同意状态按版本记录在数据目录 `settings.json`；设置页「关于」可回看；含 GPL-3.0 优先条款。
-- **应用图标**：原创矢量图（`tools/icon.svg`）。
-- **界面交互**：侧栏 / 底部导航带滑动高亮游标；页面切换左右滑动进入；适配移动端。
-- **关于与链接**：关于区的应用版本与开发者链接到项目主页 <https://github.com/yinpengjv/FnNekoBox>。
-- **网关接入**：管理服务监听 `${TRIM_APPDEST}/app.sock`（unix socket），由 fnOS 统一网关挂载到 `/app/fnnekobox`；另有 `-http 127.0.0.1:8787` 调试监听。
-
-## 数据与文件
-
-数据目录 `${TRIM_PKGVAR}`（默认 `/var/apps/fnnekobox/var`）：
+数据目录为 `${TRIM_PKGVAR}`（默认 `/var/apps/fnnekobox/var`）：
 
 | 文件 | 说明 |
 |---|---|
-| `settings.json` | 端口、局域网、TUN、路由模式、测速地址、随应用启动、免责声明已同意版本 |
-| `subscriptions.json` | 订阅与解析后的出站（tag / server / port / outbound / 流量元数据） |
-| `config.json` | 每次启动或变更时生成的 sing-box 配置（可读，便于排障） |
-| `core.log` | 内核与管理服务日志（4 MB 轮转） |
-| `cache.db` | sing-box cache_file（记住选择器当前节点等） |
+| `settings.json` | 端口、TUN、路由模式、测速地址、自启、免责声明版本 |
+| `subscriptions.json` | 订阅与解析后的节点（含流量元数据） |
+| `config.json` / `core.log` / `cache.db` | 生成的 sing-box 配置、运行日志、内核缓存 |
 
-## 开源许可与合规
+## 开源许可
 
-- 本项目以 **GPL-3.0-or-later** 发布，许可全文见 `LICENSE`（GNU GPL v3 全文，35 KB）；随包 `fpk/app/LICENSE` 同步附带。
-- 上游版权与许可通知原文（sing-box、NekoBox for Android，含 sing-box 的名称使用附加条款）见 `NOTICE`，随包 `fpk/app/NOTICE` 同步附带。
-- 随包分发 sing-box v1.12.25（GPL-3.0-or-later，未修改，源码：<https://github.com/SagerNet/sing-box/tree/v1.12.25>）。
-- 参考 NekoBox for Android（GPL-3.0）的内核方案与协议实现；原因 Android 界面与原始图标未包含在本包内。
-- 修改说明、第三方组件、对应源码获取方式与 GPL-3.0 第 5 条要求的变更声明见 `fpk/app/THIRD-PARTY-NOTICES.md`（随包分发）。
-- 免责声明不限制、也不替代 GPL-3.0 授予用户的权利；如冲突以 GPL-3.0 为准。
+- 本项目以 **GPL-3.0-or-later** 发布，全文见 `LICENSE`；源码见项目主页。
+- 随包分发未修改的 sing-box v1.12.25（GPL-3.0-or-later，源码：<https://github.com/SagerNet/sing-box/tree/v1.12.25>）。
+- 移植思路参考 NekoBox for Android（GPL-3.0）；未包含其 Android 代码、界面与图标。
+- 上游版权通知与修改说明见 `NOTICE`、`fpk/app/THIRD-PARTY-NOTICES.md`（随包附带）。
+- 免责声明不限制、也不替代 GPL-3.0 授予的权利，冲突时以 GPL-3.0 为准。
 
-## 已知限制与提示
+## 已知限制
 
-- 订阅流量来自 `subscription-userinfo` 响应头，部分机场不返回或不实时；仪表盘取「第一个带流量信息的订阅」，多订阅暂不支持手动切换主订阅。
-- 上传 / 下载流量只统计经过代理内核的流量（含规则直连），不含 NAS 其它进程；累计为本次内核运行期间，重启清零。
-- 服务状态检测会经代理访问这些站点，产生少量流量；HTTP 4xx/5xx（如 ChatGPT 对机房 IP 返回 403）标为「受限」而非网络故障。
-- 机场下发的 Clash 分流规则、策略组、规则集会忽略，只取节点；路由由应用内「规则 / 全局」与内网直连策略生成。
-- 仅提供 x86_64（amd64）内核；ARM 版 fnOS 需自行 `GOARCH=arm64` 交叉编译。
+- 仅提供 x86_64 内核；ARM 版 fnOS 需自行交叉编译。
+- 订阅流量来自 `subscription-userinfo` 响应头，部分机场不返回或不实时；多个订阅时取第一个带流量信息的订阅。
+- 上传 / 下载流量仅统计经过代理内核的流量，累计随内核重启清零。
+- 默认端口 7890 如被占用可在设置页修改；服务状态中的「受限」（如 403）表示网络可达但被站点策略限制。
