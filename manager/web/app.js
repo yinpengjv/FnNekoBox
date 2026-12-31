@@ -275,7 +275,7 @@
     pill.innerHTML = running
       ? '<i class="dot on"></i><span>内核运行中</span>'
       : '<i class="dot off"></i><span>内核已停止</span>';
-    $('verText').textContent = 'v' + (d.appVersion || '1.1.3');
+    $('verText').textContent = 'v' + (d.appVersion || '1.1.4');
     $('coreChip').textContent = d.coreVersion || 'sing-box';
     const mode = (d.settings && d.settings.mode) || 'rule';
     $('modeChip').textContent = mode === 'global' ? '全局模式' : '规则模式';
@@ -622,12 +622,12 @@
     const port = settings.mixedPort || 7890;
     $('tipProxy').textContent = 'http://NAS_IP:' + port;
     if ($('aboutVer')) {
-      $('aboutVer').textContent = 'v' + (d.appVersion || '1.1.3');
+      $('aboutVer').textContent = 'v' + (d.appVersion || '1.1.4');
       $('aboutCore').textContent = d.coreVersion || '—';
       $('aboutDir').textContent = d.dataDir || '—';
     }
     if ($('setAboutVer')) {
-      $('setAboutVer').textContent = 'v' + (d.appVersion || '1.1.3');
+      $('setAboutVer').textContent = 'v' + (d.appVersion || '1.1.4');
       $('setAboutCore').textContent = d.coreVersion || '—';
       $('setAboutDir').textContent = d.dataDir || '—';
     }

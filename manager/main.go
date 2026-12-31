@@ -26,7 +26,7 @@ import (
 var webFS embed.FS
 
 var (
-	appVersion = "1.1.2"
+	appVersion = "1.1.4"
 	store      *Store
 	runner     *Runner
 	coreVer    = "unknown"

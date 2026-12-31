@@ -4,7 +4,7 @@
 Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力，交互改为浏览器面板（与 [FnClash](https://github.com/yinpengjv/FnClash) 同一套思路）。
 
 - 项目仓库：<https://github.com/yinpengjv/FnNekoBox>
-- 产品显示名：**FnNekoBox**；应用标识 / 包名：`fnnekobox`；版本：`1.1.3`；平台：`x86`
+- 产品显示名：**FnNekoBox**；应用标识 / 包名：`fnnekobox`；版本：`1.1.4`；平台：`x86`
 - 发布包：`Releases` 中的 `fnnekobox.fpk`
 
 ## 命名与来源
@@ -17,7 +17,7 @@ Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力
 
 ```
 ├── fpk/                    fpk 源文件目录
-│   ├── manifest            应用元信息（appname=fnnekobox, display_name=FnNekoBox, version=1.1.3）
+│   ├── manifest            应用元信息（appname=fnnekobox, display_name=FnNekoBox, version=1.1.4）
 │   ├── ICON.PNG / ICON_256.PNG
 │   ├── app/
 │   │   ├── ui/             fnOS 桌面入口配置与图标
@@ -50,7 +50,7 @@ Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力
 - 上游仓库 `NekoBoxForAndroid/libcore/go.mod` 指定 `github.com/sagernet/sing v0.7.18`、`quic-go v0.52.0-sing-box-mod.3`，对应 sing-box **v1.12.x** 系列；本项目使用同系列最新稳定版 **v1.12.25**（未修改上游源码）。
 - 对应源码地址、版权通知与编译标签记录见 `fpk/app/THIRD-PARTY-NOTICES.md` 与 `NOTICE`。
 
-## 功能（1.1.3）
+## 功能（1.1.4）
 
 - **订阅导入**：订阅链接或直接粘贴内容，自动识别 Clash(Meta) YAML、v2rayN / SIP002 分享链接（base64 或纯文本）、sing-box JSON；按 `Content-Disposition` 推断订阅名称，读取 `subscription-userinfo` 显示流量与到期。
 - **协议**：Shadowsocks、VMess（WS/gRPC/H2/HTTPUpgrade + TLS/uTLS）、VLESS（含 REALITY、flow）、Trojan、Hysteria / Hysteria2、TUIC、SOCKS5、HTTP(S)、AnyTLS。
@@ -66,7 +66,7 @@ Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力
 - **免责声明**：首次启动（或声明版本更新后首次打开）弹出，同意状态按版本记录在数据目录 `settings.json`；设置页「关于」可回看；含 GPL-3.0 优先条款。
 - **应用图标**：原创矢量图（`tools/icon.svg`）。
 - **界面交互**：侧栏 / 底部导航带滑动高亮游标；页面切换左右滑动进入；适配移动端。
-- **关于与链接**：关于区的应用版本、开发者、项目仓库均链接到 <https://github.com/yinpengjv/FnNekoBox>。
+- **关于与链接**：关于区的应用版本与开发者链接到项目主页 <https://github.com/yinpengjv/FnNekoBox>。
 - **网关接入**：管理服务监听 `${TRIM_APPDEST}/app.sock`（unix socket），由 fnOS 统一网关挂载到 `/app/fnnekobox`；另有 `-http 127.0.0.1:8787` 调试监听。
 
 ## 数据与文件
