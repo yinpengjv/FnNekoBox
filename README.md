@@ -81,14 +81,6 @@ Android 图形界面无法运行在 fnOS 上，因此保留内核与协议能力
 | `core.log` | 内核与管理服务日志（4 MB 轮转） |
 | `cache.db` | sing-box cache_file（记住选择器当前节点等） |
 
-## 上传 / 下载流量的统计方式（实现说明）
-
-- 后端 `traffic.go` 每秒（`time.Ticker` 1s）请求一次内核 Clash API 的 `/connections`，读取 `uploadTotal` / `downloadTotal`（sing-box 进程启动以来的累计字节）。
-- 速率 = 两次采样的增量 ÷ 实际时间间隔（`dt` 下限钳制为 0.2s）；峰值 = 本次内核进程运行期间的最大速率；累计直接取 API 返回值。
-- 每次采样把速率追加进 `upHistory` / `downHistory`，只保留最近 60 个点（约 60 秒）；内核停止或重启后清零。
-- 采样请求失败（内核启动中 / 停止中）时不改累计，仅补 0；若累计值回退则视为新进程重新建立基线。
-- 前端在仪表盘可见时每 1 秒拉一次 `/api/traffic`，用 Canvas 按 60 点绘制折线、渐变面积、平滑曲线与最新采样点；页面不可见（`document.hidden`）时暂停。
-
 ## 开源许可与合规
 
 - 本项目以 **GPL-3.0-or-later** 发布，许可全文见 `LICENSE`（GNU GPL v3 全文，35 KB）；随包 `fpk/app/LICENSE` 同步附带。
